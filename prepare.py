@@ -35,6 +35,28 @@ shutil.copyfile(ref/"LICENSE",wb/"LICENSE")
 shutil.copyfile(psych/"LICENSE",game/"LICENSE")
 shutil.copyfile(base/"src/psych_zip.h",core/"psych_zip.h")
 shutil.copyfile(base/"src/PsychState.hx",game/"source/PsychState.hx")
+shutil.copyfile(base/"src/PsychMenu.hx",game/"source/PsychMenu.hx")
+title = game/"source/states/TitleState.hx"
+s = title.read_text(encoding="utf-8")
+intro = "curWacky = FlxG.random.getObject(getIntroTextShit());"
+assert s.count(intro)==1
+s = s.replace(intro, """var desktopMenu = PsychMenu.detected();
+        if (!desktopMenu)
+            """ + intro)
+hook = "FlxG.mouse.visible = false;"
+assert s.count(hook)>=1
+write(title,s.replace(hook,hook+"""
+        if (desktopMenu) {
+            backend.Mods.pushGlobalMods();
+            backend.Mods.loadTopMod();
+            #if ACHIEVEMENTS_ALLOWED backend.Achievements.reloadList(); #end
+            WeekData.reloadWeekFiles(false);
+            if (FlxG.sound.music == null)
+                FlxG.sound.playMusic(Paths.music('freakyMenu'), 0);
+            PsychMenu.startMenu("Menu", "weekStar");
+            Paths.clearUnusedMemory();
+            return;
+        }""",1))
 project = ET.parse(psych/"Project.xml")
 for parent in project.iter():
     for node in list(parent):

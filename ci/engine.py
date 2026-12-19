@@ -21,6 +21,9 @@ binding=re.sub(r"(dbg\.(?:linedefined|lastlinedefined|currentline|nups) != )NULL
 paths.append(out/"linc_lua.cpp")
 print(len(paths),"units including the Lua bridge",flush=True)
 if "--check" in sys.argv: sys.exit(0)
+if os.getenv("PSYCH_NATIVE_CHECK")=="1":
+    paths=[p for p in paths if p.name in ("__lib__.cpp","TitleState.cpp","PsychMenu.cpp","PsychState.cpp","linc_lua.cpp")]
+    assert len(paths)==5, paths
 cc=Path(os.environ["GUEST_TOOLS"])/"g++"
 flags=["-std=gnu++17","-O1","-w","-ffp-contract=off","-fno-strict-aliasing","-fwrapv",
        "-DHX_LINUX","-DHXCPP_VISIT_ALLOCS","-DHXCPP_M64","-DHXCPP_API_LEVEL=430",

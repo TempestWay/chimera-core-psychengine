@@ -1,6 +1,11 @@
 name: Psych Engine 1.0.4 for Chimera 414da0c9
 on:
   workflow_dispatch:
+    inputs:
+      check_only:
+        description: Compile native libraries and a sample of generated classes without linking
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -21,11 +26,19 @@ jobs:
       - name: Generate Psych C++ with Lua and HScript
         run: bash core/ci/generate.sh
       - name: Verify generated inputs
-        run: python3 core/ci/engine.py --check
+        run: |
+          python3 core/ci/engine.py --check
+          grep -q 'PsychMenu_obj::startMenu' core/build/cpp/src/states/TitleState.cpp
+      - name: Test native compilation without LLVM
+        if: inputs.check_only
+        run: bash core/ci/check-native.sh
       - name: Identify compiler
+        if: ${{ !inputs.check_only }}
         id: toolchain
         run: echo "version=$(gcc -dumpfullversion)-$(meson --version)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
+        if: ${{ !inputs.check_only }}
+        id: cache
         with:
           path: |
             Builds/psych-kit/build/meson-cpp
@@ -34,10 +47,22 @@ jobs:
             Builds/cne-reference/build/mesa
           key: psych-x64-${{ steps.toolchain.outputs.version }}-${{ github.workspace }}-${{ hashFiles('core/ci/sources.sh', 'core/linux-deps.sh') }}
       - name: Compile miniBox, LLVM and Mesa
+        if: ${{ !inputs.check_only }}
         run: bash core/linux-deps.sh "$PWD/Builds/psych-kit" "$PWD/Builds/cne-reference"
+      - uses: actions/cache/save@v4
+        if: ${{ !inputs.check_only && steps.cache.outputs.cache-hit != 'true' }}
+        with:
+          path: |
+            Builds/psych-kit/build/meson-cpp
+            Builds/cne-reference/build/llvm-native
+            Builds/cne-reference/build/llvm-guest
+            Builds/cne-reference/build/mesa
+          key: ${{ steps.cache.outputs.cache-primary-key }}
       - name: Link, validate and package the guest
+        if: ${{ !inputs.check_only }}
         run: bash core/ci/guest.sh
       - name: Keep validated package as a run artifact
+        if: ${{ !inputs.check_only }}
         uses: actions/upload-artifact@v4
         with:
           name: psychengine-1.0.4-x86_64

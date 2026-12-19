@@ -37,6 +37,10 @@ done
 "$tools/gcc" -c "-DPROGRAM_FILES_ZIP=\"$platform/build/program-files.zip\"" build/waterbox/core/program-files.S -o build/guest/program.o
 "$tools/g++" -std=gnu++17 -O2 -include stdint.h -D_LARGEFILE64_SOURCE "${inc[@]}" -c build/waterbox/core/cne-core.cpp -o build/guest/core.o
 objs+=(build/guest/{prio,program,core}.o)
+if [[ ${PSYCH_NATIVE_CHECK:-0} == 1 ]]; then
+    echo "Native compilation checks passed. Link and packaging omitted."
+    exit 0
+fi
 mesa="$platform/build/mesa/build-guest2"
 mapfile -t target < <(find "$mesa/src/gallium/targets/osmesa" -name target.c.o)
 test "${#target[@]}" = 1
