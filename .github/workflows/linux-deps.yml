@@ -1,0 +1,46 @@
+name: Psych Engine 1.0.4 for Chimera 414da0c9
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: core
+          persist-credentials: false
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends meson ninja-build build-essential cmake pkg-config python3-mako python3-packaging python3-venv curl xz-utils bzip2 unzip patch libgl1-mesa-dev libegl-dev libx11-dev libxext-dev libdbus-1-dev bison flex
+      - name: Fetch pinned sources
+        run: bash core/ci/sources.sh
+      - name: Generate Psych C++ with Lua and HScript
+        run: bash core/ci/generate.sh
+      - name: Verify generated inputs
+        run: python3 core/ci/engine.py --check
+      - name: Identify compiler
+        id: toolchain
+        run: echo "version=$(gcc -dumpfullversion)-$(meson --version)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            Builds/psych-kit/build/meson-cpp
+            Builds/cne-reference/build/llvm-native
+            Builds/cne-reference/build/llvm-guest
+            Builds/cne-reference/build/mesa
+          key: psych-x64-${{ steps.toolchain.outputs.version }}-${{ github.workspace }}-${{ hashFiles('core/ci/sources.sh', 'core/linux-deps.sh') }}
+      - name: Compile miniBox, LLVM and Mesa
+        run: bash core/linux-deps.sh "$PWD/Builds/psych-kit" "$PWD/Builds/cne-reference"
+      - name: Link, validate and package the guest
+        run: bash core/ci/guest.sh
+      - name: Keep validated package as a run artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: psychengine-1.0.4-x86_64
+          path: core/build/psychengine.chimeraCore
+          if-no-files-found: error
+          retention-days: 7
