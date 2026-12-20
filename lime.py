@@ -78,7 +78,13 @@ i=s.index('OpenGLBindings::handle = dlopen')
 s=s[:i]+'// Symbols provided by the guest OSMesa context.\n'+s[s.index("#endif",i):]
 gl.write_text('extern "C" void *chimera_gl_lookup(const char *);\n'+s.replace("SDL_GL_GetProcAddress (","chimera_gl_lookup ("))
 ext=gl.with_name("OpenGLExtensions.h")
-ext.write_text(ext.read_text().replace("dlsym(lime::OpenGLBindings::handle,","chimera_gl_lookup("))
+# LIME_SDL takes precedence over HX_LINUX in the GET_EXTENSION macros.
+# SDL's dummy video backend has no GL driver, even with a current OSMesa context.
+bindings=ext.read_text()
+assert 'SDL_GL_GetProcAddress(#func)' in bindings
+bindings=bindings.replace("SDL_GL_GetProcAddress(","chimera_gl_lookup(")
+bindings=bindings.replace("dlsym(lime::OpenGLBindings::handle,","chimera_gl_lookup(")
+ext.write_text(bindings)
 audio=src/"media/openal/OpenALBindings.cpp"
 s=audio.read_text()
 s=s.replace("alcCloseDevice (alcDevice)","psych_close(alcDevice)")

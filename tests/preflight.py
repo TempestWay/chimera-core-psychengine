@@ -12,6 +12,8 @@ import package, guest_driver
 def validate():
     build=root/"build"
     native=(build/"lime/lime.a").read_bytes()
+    if b"SDL_GL_GetProcAddress" in native or b"chimera_gl_lookup" not in native:
+        raise AssertionError("Lime must resolve GL functions through the OSMesa guest")
     src=(build/"cpp/src/lime/_internal/backend/native/NativeCFFI.cpp").read_text(encoding="utf-8")
     names=set(re.findall(r'_loadPrime\(.*?HX_\("(lime_[A-Za-z_0-9]+)"',src))
     if len(names)<700: raise AssertionError("Incomplete native interface")

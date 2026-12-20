@@ -58,8 +58,28 @@ jobs:
             Builds/cne-reference/build/llvm-guest
             Builds/cne-reference/build/mesa
           key: ${{ steps.cache.outputs.cache-primary-key }}
+      - name: Restore compiled Psych classes
+        uses: actions/cache/restore@v4
+        if: ${{ !inputs.check_only }}
+        id: classes
+        with:
+          path: core/build/haxe-objects/haxe.a
+          key: haxe-x64-${{ steps.toolchain.outputs.version }}-${{ hashFiles('core/build/cpp/**', 'core/ci/engine.py', 'core/ci/sources.sh', 'core/haxe.sha256', 'core/ci/generate.sh') }}
+      - name: Compile Psych classes
+        if: ${{ !inputs.check_only && steps.classes.outputs.cache-hit != 'true' }}
+        run: |
+          export GUEST_TOOLS="$(bash Builds/cne-reference/waterbox/toolchain.sh guest -m "$PWD/Builds/psych-kit")"
+          python3 core/ci/engine.py
+      - name: Cache compiled Psych classes
+        uses: actions/cache/save@v4
+        if: ${{ !inputs.check_only && steps.classes.outputs.cache-hit != 'true' }}
+        with:
+          path: core/build/haxe-objects/haxe.a
+          key: ${{ steps.classes.outputs.cache-primary-key }}
       - name: Link, validate and package the guest
         if: ${{ !inputs.check_only }}
+        env:
+          PSYCH_CLASSES_READY: "1"
         run: bash core/ci/guest.sh
       - name: Keep validated package as a run artifact
         if: ${{ !inputs.check_only }}

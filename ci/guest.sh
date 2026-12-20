@@ -14,7 +14,11 @@ chmod +x "$PSYCH_DRIVER"
 bash "$platform/waterbox/fetch-miniz.sh"
 mkdir -p build/guest "$platform/build/cpp-assets"
 bash "$platform/waterbox/make-program-files.sh"
-python3 ci/engine.py
+if [[ ${PSYCH_CLASSES_READY:-0} == 1 ]]; then
+    test -s build/haxe-objects/haxe.a
+else
+    python3 ci/engine.py
+fi
 for part in runtime lime media devices; do
     python3 "$part.py" || { find "build/$part" -name '*.log' -size +0 -print -exec head -n 15 {} \; ; exit 1; }
 done
