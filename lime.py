@@ -114,7 +114,7 @@ defines="""HX_LINUX HXCPP_VISIT_ALLOCS HXCPP_M64 HXCPP_API_LEVEL=430 HX_SMART_ST
 CHIMERA_CORE LIME_CAIRO HAVE_CONFIG_H CAIRO_HAS_FT_FONT LIME_FREETYPE LIME_HARFBUZZ
 LIME_JPEG LIME_LZMA LIME_OGG LIME_OPENAL LIME_OPENALSOFT AL_LIBTYPE_STATIC=1 AL_ALEXT_PROTOTYPES
 LIME_OPENGL LIME_PNG HAVE_LIBC LIME_SDL LIME_VORBIS LIME_ZLIB""".split()
-args=[zig,"c++","-target","x86_64-linux-musl","-mcmodel=large","-mno-red-zone","-DCHIMERA_GUEST","-fno-pic","-fno-pie",
+args=[zig,"c++","-target","x86_64-linux-musl","-mcmodel=large","-mno-red-zone","-DCHIMERA_GUEST","-DHXCPP_STACK_TRACE","-fno-pic","-fno-pie",
       "-fno-stack-protector","-ffp-contract=off","-std=c++17","-g0","-w","-include","stdint.h",
       *["-I"+str(p) for p in includes],*["-D"+p for p in defines],"-c"]
 def compile_one(path):

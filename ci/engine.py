@@ -27,7 +27,7 @@ if os.getenv("PSYCH_NATIVE_CHECK")=="1":
 cc=Path(os.environ["GUEST_TOOLS"])/"g++"
 flags=["-std=gnu++17","-O1","-w","-ffp-contract=off","-fno-strict-aliasing","-fwrapv",
        "-DHX_LINUX","-DHXCPP_VISIT_ALLOCS","-DHXCPP_M64","-DHXCPP_API_LEVEL=430",
-       "-DHX_SMART_STRINGS","-DSTATIC_LINK","-I"+str(cpp/"include"),
+       "-DHX_SMART_STRINGS","-DSTATIC_LINK","-DHXCPP_STACK_TRACE","-I"+str(cpp/"include"),
        "-I"+str(libs/"psych-tools/hxcpp/include"),"-I"+str(lua)]
 def compile_one(pair):
     i,p=pair
