@@ -57,6 +57,22 @@ write(title,s.replace(hook,hook+"""
             Paths.clearUnusedMemory();
             return;
         }""",1))
+# The stock single-worker fallback still starts an OS thread. Run its work
+# in submission order and finalize the list only after all characters are known.
+loading=game/"source/states/LoadingState.hx"
+s=loading.read_text(encoding="utf-8")
+assert s.count("threadPool.run(")==3 and s.count("_startPool();")==3
+s=s.replace("import sys.thread.FixedThreadPool;", "")
+s=s.replace("static var threadPool:FixedThreadPool = null;", "")
+s=s.replace("if (threadPool != null) threadPool.shutdown(); // kill all workers safely", "")
+s=s.replace("threadPool = null;", "").replace("_startPool();", "")
+s=edit(s,"static function _startPool()", "public static function prepareToSong()",
+       "static function runInline(job:Void->Void):Void { job(); }\n\n\t")
+s=s.replace("threadPool.run(", "runInline(")
+s=edit(s,"function completedThread()", "var song:SwagSong",
+       "function completedThread():Void { threadsCompleted++; }\n\n\t\t")
+assert "threadPool." not in s and s.count("if(threadsCompleted == threadsMax)")==1
+write(loading,s)
 project = ET.parse(psych/"Project.xml")
 for parent in project.iter():
     for node in list(parent):
