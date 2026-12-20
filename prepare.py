@@ -106,6 +106,22 @@ s = edit(s,"\tsize_t rl = strlen(root);","\t/* the program's own files",'''
 
 ''')
 s = edit(s,"\t/* the mods: each file","\t/* the file table: sorted","")
+assert s.count('#include <miniz.h>')==1
+s = s.replace('#include "psych_zip.h"\n','').replace('#include <miniz.h>','#include "psych_zip.h"')
+for key in ('strcmp(((const struct zfile *)a)->path', 'strcmp(norm, g_zfiles[mid].path',
+            'strcmp(g_zfiles[mid].path, key)', 'strcmp(l->v[i].path, path)',
+            'strncmp(g_zfiles[lo].path, key', 'strncmp(g_zfiles[i].path, key'):
+    assert key in s, key
+    s = s.replace(key,key.replace('strncmp','psych_ncmp').replace('strcmp','psych_cmp'))
+sort = 'qsort(list.v, list.count, sizeof *list.v, cmp_zfile);'
+assert s.count(sort)==1
+s = s.replace(sort,sort+'''
+    for (size_t i=1; i<list.count; ++i) {
+        if (!psych_cmp(list.v[i-1].path,list.v[i].path)) {
+            snprintf(err,errsize,"Ambiguous ZIP entry: %s",list.v[i].path);
+            return 0;
+        }
+    }''')
 write(files,s)
 cpp=core/"cne-core.cpp"
 s=cpp.read_text(encoding="utf-8")

@@ -6,6 +6,20 @@
 #include "miniz.h"
 
 #define PSYCH_PATH 1100
+/* Windows releases may refer to an asset with a different ASCII case.
+   Use one locale-independent ordering for sorting, lookup and prefix scans. */
+static int psych_ncmp(const char *a, const char *b, size_t n) {
+    while (n--) {
+        unsigned x=(unsigned char)*a++, y=(unsigned char)*b++;
+        if (x>='A' && x<='Z') x+='a'-'A';
+        if (y>='A' && y<='Z') y+='a'-'A';
+        if (x!=y || !x) return (int)x-(int)y;
+    }
+    return 0;
+}
+static int psych_cmp(const char *a, const char *b) {
+    return psych_ncmp(a,b,(size_t)-1);
+}
 static int psych_name(mz_zip_archive *z, mz_uint i, char *buf) {
     mz_uint size = mz_zip_reader_get_filename(z, i, buf, PSYCH_PATH);
     if (size < 2 || size > PSYCH_PATH || strlen(buf)+1 != size) return 0;

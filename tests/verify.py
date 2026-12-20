@@ -1,4 +1,4 @@
-import hashlib, subprocess, sys, tempfile, zipfile
+import hashlib, json, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 
 reader, game = map(Path, sys.argv[1:])
@@ -30,6 +30,13 @@ with zipfile.ZipFile(game) as z:
             expected[name] = (info.CRC, info.file_size)
     got = read(game)
     assert expected == got
+    assert len({n.lower() for n in got})==len(got)
+    mod="mods/SonicTheFunk/"
+    week=json.loads(z.read(prefix+mod+"weeks/weekStar.json"))
+    assert week["songs"][0][0]=="Menu" and week["difficulties"]=="Normal"
+    for name in ("data/menu/menu.lua","data/menu/menu.json","songs/menu/Inst.ogg",
+                 "images/INDICATORS.png","images/pause/pausebar.png"):
+        assert mod+name in got
     print(len(got), "files matched by path, size and CRC,", sum(k.endswith(".lua") for k in got), "Lua scripts")
 
 with tempfile.TemporaryDirectory() as d:

@@ -97,6 +97,21 @@ compilação parcial, do Git para Windows e de ../Builds/actionlint.exe. Ele nã
 - Usar apenas o Chimera 414da0c9 de 12/12 para testar o ZIP original com cache separado.
   Conferir o início da partida, teclado, mouse, áudio, shaders, eventos, julgamento de notas,
   pontuação, replays e savestates. O descritor mantém deterministic desativado.
-- Verificar o comportamento de TitleState.startMenu no Sonic. O ZIP inclui
-  mods/SonicTheFunk/data/menu/menu.lua e menu.json. A origem do fluxo personalizado
-  ainda precisa ser confirmada. O código preparado não força uma música nem converte charts.
+- Validar o menu no jogo. A inspeção do EXE identificou a chamada a
+  TitleState.startMenu("Menu", "weekStar") no RVA 0xd2cc50. A função no RVA
+  0xd2cce0 chama WeekData.setDirectoryFromWeek, Highscore.formatSong,
+  Song.loadFromJson, LoadingState.getNextState e MusicBeatState.switchState.
+  O adaptador PsychMenu usa esse fluxo apenas com o mod SonicTheFunk ativo e seus
+  arquivos de menu presentes. A seleção de músicas continua no Lua do ZIP.
+  Essa reimplementação não comprova equivalência de timing, RNG ou pontuação.
+
+## Compatibilidade com o ZIP de Windows
+
+O índice de arquivos compara letras ASCII sem distinguir maiúsculas e minúsculas.
+Assim, os nomes indicators.png e pauseBar.png usados por scripts resolvem para
+INDICATORS.png e pausebar.png. Os bytes e os nomes no arquivo original permanecem
+intactos. O carregador rejeita caminhos ambíguos após essa comparação.
+
+O parâmetro check_only do workflow verifica a geração Haxe, compila cinco unidades
+C++, as bibliotecas e o código nativo do guest. Essa opção não compila LLVM,
+não faz a ligação e não produz um pacote instalável.
