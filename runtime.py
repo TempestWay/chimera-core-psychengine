@@ -51,6 +51,19 @@ for entry in ET.fromstring(target).findall(".//files[@id='runtime']/file"):
                          "#if HX_HAS_ATOMIC && (HXCPP_GC_DEBUG_LEVEL==0) && !defined(HX_GC_VERIFY) && !defined(CHIMERA_CORE)"),
                          ("#elif defined(EMSCRIPTEN)\n         // Only one thread",
                           "#elif defined(EMSCRIPTEN) || defined(CHIMERA_CORE)\n         // Only one thread")])
+        if os.getenv("PSYCH_DRIVER"):
+            text=src.read_text()
+            text='#include <stdio.h>\nstatic void *psychOwner, *psychVtable;\n'+text
+            text=text.replace('obj->__Mark(this);','psychOwner=obj; psychVtable=*(void **)obj; obj->__Mark(this);')
+            text=text.replace('mLargeList.push(result);','''mLargeList.push(result);
+              if(inSize>=120000) fprintf(stderr,"GC alloc %p size=%d id=%x\\n",result+2,inSize,hx::gByteMarkID);''')
+            text=text.replace('HxFree(blob);','''if(blob[0]>=120000) fprintf(stderr,"GC free %p size=%u id=%x\\n",blob+2,blob[0],hx::gByteMarkID);
+              HxFree(blob);''')
+            text=text.replace('void MarkAllocUnchecked(void *inPtr,hx::MarkContext *__inCtx)\n{','''void MarkAllocUnchecked(void *inPtr,hx::MarkContext *__inCtx)
+{
+   if (((size_t)inPtr & 4095)==40)
+      fprintf(stderr,"GC mark %p size=%u flags=%x owner=%p vt=%p id=%x\\n",inPtr,((unsigned *)inPtr)[-2],((unsigned *)inPtr)[-1],psychOwner,psychVtable,gByteMarkID);''')
+            src.write_text(text)
     add(src)
 # __files__.cpp is present in the generated library.
 lib=hx/"src/hx/libs"
