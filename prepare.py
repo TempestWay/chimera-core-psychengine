@@ -139,6 +139,13 @@ s = s.replace(sort,sort+'''
         }
     }''')
 write(files,s)
+# LLVM supplies preferred addresses for its generated shaders. Under spec 2
+# a hint could replace a live hxcpp buffer. Spec 3 honors only free hints.
+seams=core/"cne-seams.c"
+write(seams,seams.read_text(encoding="utf-8")+'''
+__attribute__((visibility("default"), used))
+const uint32_t __wbx_machine_spec = 3;
+''')
 cpp=core/"cne-core.cpp"
 s=cpp.read_text(encoding="utf-8")
 s=edit(s,"static char g_arg_mod","static void engine_main",'''static void make_command_line(void)

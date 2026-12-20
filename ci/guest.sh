@@ -64,6 +64,7 @@ g++ -specs "$sr/lib/musl-gcc.specs" -static -no-pie -Wl,--eh-frame-hdr,-O2,--no-
     "$deps/psych-luajit-source/src/libluajit.a" "${target[@]}" "${libs[@]}" "$platform"/build/llvm-guest/lib/libLLVM*.a \
     -Wl,--end-group "$mb/source/guest/"{cxxglue,emulibc}.c.o "${wraps[@]}" -L"$sr/lib" -lstdc++ -lm -lgcc -lgcc_eh -lc
 python3 "$kit/source/guest/wbx-tp-rewrite.py" build/guest/core.wbx
+nm -g build/guest/core.wbx | grep ' R __wbx_machine_spec$'
 sh "$kit/source/guest/check-wbx.sh" build/guest/core.wbx
 python3 ci/package.py
 
