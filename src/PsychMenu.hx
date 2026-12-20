@@ -1,6 +1,7 @@
 package;
 
 import backend.Difficulty;
+import backend.ClientPrefs;
 import backend.Highscore;
 import backend.Mods;
 import backend.MusicBeatState;
@@ -20,6 +21,15 @@ class PsychMenu {
         for (file in ["weeks/weekStar.json", "data/menu/menu.json", "data/menu/menu.lua"])
             if (!FileSystem.exists(root + file)) return false;
         return true;
+    }
+
+    // Sonic's options.lua resets these bindings to 32 and 114 respectively.
+    // Register them before the engine snapshots defaults and reads user prefs.
+    public static function configureControls():Void {
+        if (!detected()) return;
+        ClientPrefs.keyBinds.set("jump", [SPACE, SPACE]);
+        ClientPrefs.keyBinds.set("togglefps", [F3, F3]);
+        ClientPrefs.gamepadBinds.set("jump", [A]);
     }
 
     public static function startMenu(song:String, week:String):Void {

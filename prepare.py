@@ -84,6 +84,8 @@ for parent in project.iter():
 project.write(game/"Project.xml",encoding="utf-8",xml_declaration=True)
 main = game/"source/Main.hx"
 s = main.read_text(encoding="utf-8")
+assert s.count("Mods.loadTopMod();")==1
+s=s.replace("Mods.loadTopMod();","Mods.loadTopMod();\n\t\tPsychMenu.configureControls();")
 s = s.replace("#if (linux && !debug)","#if (linux && !debug && !chimera)")
 s = s.replace("#if (linux || mac)","#if ((linux || mac) && !chimera)")
 hook = "FlxG.signals.gameResized.add"

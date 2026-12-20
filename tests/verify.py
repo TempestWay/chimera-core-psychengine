@@ -34,6 +34,10 @@ with zipfile.ZipFile(game) as z:
     mod="mods/SonicTheFunk/"
     week=json.loads(z.read(prefix+mod+"weeks/weekStar.json"))
     assert week["songs"][0][0]=="Menu" and week["difficulties"]=="Normal"
+    options=z.read(prefix+mod+"data/options/options.lua")
+    assert b"'keyBinds.jump', {32, 32}" in options
+    assert b"'keyBinds.togglefps', {114, 114}" in options
+    assert b"keyJustPressed('jump')" in z.read(prefix+mod+"data/break-down/script.lua")
     for name in ("data/menu/menu.lua","data/menu/menu.json","songs/menu/Inst.ogg",
                  "images/INDICATORS.png","images/pause/pausebar.png"):
         assert mod+name in got
