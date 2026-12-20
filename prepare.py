@@ -170,7 +170,11 @@ config["input"].pop("_comment",None)
 config.pop("_memoryLayoutMiB_note",None)
 save(wb/"waterbox.config",config)
 save(wb/"file_slots.json",{"slots":[dict(id="assets",title="slot.assets",min=1,max=1,formats=["zip"],help="slot.assets.help")]})
-shutil.copyfile(ref/"waterbox/default_keybinds.json",wb/"default_keybinds.json")
+bindings=json.loads((ref/"waterbox/default_keybinds.json").read_text(encoding="utf-8"))
+for group in ("AllTrollers","AllTrollersAutoFire","AllTrollersAnalog"):
+    table=bindings[group]
+    table[config["input"]["name"]]=table.pop("Codename Engine Keyboard and Mouse")
+save(wb/"default_keybinds.json",bindings)
 (wb/"languages").mkdir(exist_ok=True)
 lang=json.loads((ref/"waterbox/languages/en.json").read_text(encoding="utf-8"))
 lang["texts"].update({"slot.assets":"Psych Engine ZIP","slot.assets.help":"Original desktop ZIP with assets and optional mods and modsList.txt.",

@@ -25,6 +25,7 @@ def run():
     parser.add_argument("--shot", type=int, action="append", default=[])
     parser.add_argument("--tag", default="route")
     parser.add_argument("--draw-all", action="store_true")
+    parser.add_argument("--save-at",type=int,help="Save after this many frames and independently replay the rest")
     args = parser.parse_args()
     assert re.fullmatch("[a-zA-Z0-9_-]+", args.tag) and args.frames > 170
     assert "414da0c9bec8a994f3ed41e0c2044f04c3d8afdb" in (chimera/"BUILD.txt").read_text()
@@ -58,6 +59,9 @@ def run():
                "--frames",str(args.frames),"--dump","Game State="+prefix+".bin"]
         if args.draw_all:
             cmd += ["--draw-every-frame"]
+        if args.save_at and pass_id==1:
+            assert 0 < args.save_at < args.frames
+            cmd += ["--save-state",f"{args.save_at-1}={label}.state"]
         for i in shots:
             assert 0 <= i < args.frames
             cmd += ["--screenshot",f"{i}={prefix}-{i}.tga"]
@@ -76,6 +80,23 @@ def run():
         if a != b:
             raise RuntimeError(f"Mismatch for {suffix}: {a} / {b}")
         print(suffix,a)
+    if args.save_at:
+        remaining=args.frames-args.save_at
+        suffix_movie=folder/(label+"-rest.txt")
+        suffix_movie.write_bytes(b"".join(movie.read_bytes().splitlines(True)[args.save_at:]))
+        rest=folder/(label+"-rest.chimeraProject")
+        subprocess.run([runner,"--new-project",rest,core,"--file","assets="+str(game),"--movie",suffix_movie],cwd=folder,check=True)
+        cmd=[runner,"--project",rest,core,"--files",game.parent,"--cache-dir","cache",
+             "--state",label+".state","--frames",str(remaining),
+             "--dump","Game State="+label+"-rest.bin","--screenshot",f"{remaining-1}={label}-rest.tga"]
+        if args.draw_all:
+            cmd.append("--draw-every-frame")
+        with (folder/(label+"-rest.log")).open("wb") as f:
+            subprocess.run(cmd,cwd=folder,stdout=f,stderr=subprocess.STDOUT,check=True)
+        for suffix,full in [(".bin",".bin"),(".tga",f"-{args.frames-1}.tga")]:
+            if digest(folder/(label+"-rest"+suffix))!=digest(folder/(label+"-1"+full)):
+                raise RuntimeError("Restored state diverged: "+suffix)
+        print("Restored frame",args.save_at,"and matched final picture and game state")
 
 if __name__ == "__main__":
     run()

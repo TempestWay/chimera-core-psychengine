@@ -1,8 +1,19 @@
 # chimera-core-psychengine
 
 Port em desenvolvimento da Psych Engine 1.0.4 para Chimera 414da0c9 (12/12).
-O build local ainda não gera um pacote .chimeraCore. O trabalho aqui é independente da conversão experimental de músicas.
+O build Linux gera psychengine.chimeraCore. O core lê o ZIP original do jogo, sem converter músicas.
 Nenhum script precisa da instalação de 15/12 ou de pastas Data.
+
+## Abrir Sonic The Funk
+
+1. Use o Chimera de 12/12, revisão 414da0c9. Coloque psychengine.chimeraCore em cores.
+2. Crie um projeto de Psych Engine. Em Psych Engine ZIP, selecione sonicthefunk101_40675.zip inteiro.
+3. Use 60 Hz para reproduzir os testes. Enter confirma e as setas navegam.
+   WASD e as setas tocam as notas. Espaço pula e F3 alterna o contador de FPS.
+4. Guarde o pacote exato junto do movie. O Chimera identifica o núcleo pelo pacote.
+
+O alvo é uma versão modificada da Psych. O projeto Haxe específico do Sonic não foi
+localizado. Este port continua experimental e não atesta equivalência ao EXE original.
 
 ## Evidência da versão
 
@@ -72,9 +83,9 @@ fornecidos na ligação final. Não é carregável pelo Chimera.
 
 ## GitHub Actions
 
-O workflow .github/workflows/linux-deps.yml fica no repositório local. Ele só tem o gatilho
-manual workflow_dispatch e permissões de leitura do conteúdo. Não há publicação em Releases,
-push, instalação no emulador ou envio de arquivos do mod. O workflow não foi executado.
+O workflow .github/workflows/linux-deps.yml usa o gatilho manual workflow_dispatch
+no repositório privado. O workflow tem permissão de leitura, sem publicação em
+Releases, instalação no emulador ou envio de arquivos do mod.
 
 - ci/sources.sh busca as revisões fixas. ci/generate.sh verifica downloads e gera o C++
   da Psych 1.0.4 com suporte a Lua e HScript. Não precisa do ZIP do Sonic.
@@ -90,14 +101,21 @@ push, instalação no emulador ou envio de arquivos do mod. O workflow não foi 
 Para validar os scripts localmente, execute ./TestWorkflow.ps1. O teste precisa dos dados da
 compilação parcial, do Git para Windows e de ../Builds/actionlint.exe. Ele não executa o workflow.
 
-## Próximas verificações
+## Testes no Chimera de 12/12
 
-- Executar o build Linux em ambiente autorizado. Um workflow com sintaxe válida ainda
-  pode encontrar erros de compilação, ligação, uso de memória ou inicialização do guest.
-- Usar apenas o Chimera 414da0c9 de 12/12 para testar o ZIP original com cache separado.
-  Conferir o início da partida, teclado, mouse, áudio, shaders, eventos, julgamento de notas,
-  pontuação, replays e savestates. O descritor mantém deterministic desativado.
-- Validar o menu no jogo. A inspeção do EXE identificou a chamada a
+- Coloque o núcleo em ../Builds/psych-run-N/psychengine.chimeraCore, substituindo N
+  pelo número da execução. TestGuest.ps1 -RunId N prepara uma cópia local verificada
+  do ZIP e usa cache separado. O ZIP continua fora do repositório.
+- `python tests/route.py N --frames 880 --shot 158 --shot 430 --save-at 355`
+  gera um movie que abre Break Down, executa duas vezes e compara imagens e o domínio
+  Game State. A última etapa restaura o estado salvo e repete o trecho final.
+  Use um novo --tag para cada teste. Um savestate pode ocupar mais de 500 MB.
+- O descritor mantém deterministic desativado. Testes curtos não comprovam a
+  estabilidade de uma partida inteira ou a equivalência ao jogo de Windows.
+- O miniBox usa a especificação v3 para não sobrescrever buffers do hxcpp quando
+  o LLVM sugere um endereço de memória. O carregamento ocorre em uma única thread.
+  O OpenFL usa as fontes padrão DejaVu empacotadas quando precisa de uma substituição.
+- A inspeção do EXE identificou a chamada a
   TitleState.startMenu("Menu", "weekStar") no RVA 0xd2cc50. A função no RVA
   0xd2cce0 chama WeekData.setDirectoryFromWeek, Highscore.formatSong,
   Song.loadFromJson, LoadingState.getNextState e MusicBeatState.switchState.

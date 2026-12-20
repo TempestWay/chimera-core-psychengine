@@ -26,6 +26,17 @@ def check_guest(path):
     if len(header)!=64 or header[:6]!=b"\x7fELF\x02\x01" or struct.unpack_from("<HH",header,16)!=(2,62):
         raise ValueError("Expected a linked x86-64 ELF executable, not a relocatable object")
 
+def check_bindings(inputs, bindings):
+    for group in ("AllTrollers","AllTrollersAutoFire","AllTrollersAnalog"):
+        values=bindings[group][inputs["name"]]
+        expected=([axis["name"] for axis in inputs["axes"]]
+                  if group=="AllTrollersAnalog" else inputs["buttons"])
+        if set(values)!=set(expected):
+            raise ValueError(f"Inconsistent {group} bindings")
+    keys=bindings["AllTrollers"][inputs["name"]]
+    if any(not keys["Key "+k] for k in ["Enter","Space","Up","Down","Left","Right"]):
+        raise ValueError("Missing gameplay keys")
+
 def metadata(stage,version):
     wb=build/"waterbox"
     for name in ["file_slots.json","default_keybinds.json","languages/en.json","waterbox.config"]:
@@ -33,6 +44,7 @@ def metadata(stage,version):
         if name=="waterbox.config":
             assert obj["systemId"]=="PsychEngine"
             obj["version"]=version
+            check_bindings(obj["input"], json.loads((stage/"default_keybinds.json").read_text()))
         if name=="file_slots.json":
             assert [s["id"] for s in obj["slots"]]==["assets"]
         (stage/name).parent.mkdir(parents=True,exist_ok=True)
