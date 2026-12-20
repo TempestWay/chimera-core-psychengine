@@ -14,6 +14,7 @@ try{
  $flags=$flags|Where-Object {$_ -ne '-D lime-curl'}
  $flags -replace '^-neko .+$','-cpp ../cpp' | Set-Content export/guest.hxml
  Add-Content export/guest.hxml '-cp export/overlay'
+ & "$env:USERPROFILE\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" ../../ci/fonts.py
  haxe export/guest.hxml
  [xml]$manifest=Get-Content ../cpp/Build.xml -Raw
  $count=@($manifest.SelectNodes('//file[starts-with(@name,"src/")]')).Count

@@ -33,7 +33,9 @@ sed -e '/^-D lime-curl$/d' -e 's|^-cpp .*|-cpp ../cpp|' export/release/linux/hax
 grep -qx -- '-cpp ../cpp' export/guest.hxml
 grep -qx -- '-D no-compilation' export/guest.hxml
 echo '-cp export/overlay' >> export/guest.hxml
+python3 ../../ci/fonts.py
 haxe export/guest.hxml
+grep -q 'core-fonts/DejaVuSans.ttf' ../cpp/src/openfl/text/_internal/TextEngine.cpp
 test -s ../cpp/src/PsychState.cpp
 test -s ../cpp/src/psychlua/FunkinLua.cpp
 test -s ../cpp/src/psychlua/HScript.cpp
