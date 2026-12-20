@@ -18,7 +18,7 @@ ssl = third/"mbedtls-2.9.0"
 common = ["-target","x86_64-linux-musl","-mcmodel=large","-mno-red-zone","-DCHIMERA_GUEST","-fno-pic","-fno-pie",
           "-fno-stack-protector","-ffp-contract=off","-g0","-w","-c","-DCHIMERA_CORE",
           "-ffunction-sections","-fdata-sections"]
-cxx = ["-std=c++17","-DHX_LINUX","-DHXCPP_VISIT_ALLOCS","-DHXCPP_M64","-DHXCPP_STACK_TRACE",
+cxx = ["-std=c++17","-DHX_LINUX","-DHXCPP_VISIT_ALLOCS","-DHXCPP_M64","-DHXCPP_STACK_TRACE","-DHXCPP_STACK_LINE","-DHXCPP_CHECK_POINTER",
        "-DHXCPP_API_LEVEL=430","-DHX_SMART_STRINGS","-DSTATIC_LINK",
        "-I"+str(hx/"include"),"-I"+str(pcre),"-I"+str(ssl/"include")]
 files = []

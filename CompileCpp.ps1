@@ -2,7 +2,7 @@ param([string[]]$Units=@('PsychState','states/PlayState','Main','backend/Mods','
 . "$PSScriptRoot/HaxeEnv.ps1"
 Push-Location $PSScriptRoot
 try {
-$env:ZIG_GLOBAL_CACHE_DIR="$PWD/build/zig-cache";$zig=(Resolve-Path ../Builds/cc/ziglang/zig.exe).Path; $flags=@('c++','-target','x86_64-linux-musl','-mcmodel=large','-mno-red-zone','-DCHIMERA_GUEST','-fno-pic','-fno-pie','-std=c++17','-DHX_LINUX','-DHXCPP_VISIT_ALLOCS','-fno-stack-protector','-ffp-contract=off','-g0','-DHXCPP_M64','-DHXCPP_API_LEVEL=430','-DHX_SMART_STRINGS','-DSTATIC_LINK','-DHXCPP_STACK_TRACE','-Ibuild/cpp/include',"-I$tools/hxcpp/include",'-I../Builds/psych-lua/linc','-w','-c'); 
+$env:ZIG_GLOBAL_CACHE_DIR="$PWD/build/zig-cache";$zig=(Resolve-Path ../Builds/cc/ziglang/zig.exe).Path; $flags=@('c++','-target','x86_64-linux-musl','-mcmodel=large','-mno-red-zone','-DCHIMERA_GUEST','-fno-pic','-fno-pie','-std=c++17','-DHX_LINUX','-DHXCPP_VISIT_ALLOCS','-fno-stack-protector','-ffp-contract=off','-g0','-DHXCPP_M64','-DHXCPP_API_LEVEL=430','-DHX_SMART_STRINGS','-DSTATIC_LINK','-DHXCPP_STACK_TRACE','-DHXCPP_STACK_LINE','-DHXCPP_CHECK_POINTER','-Ibuild/cpp/include',"-I$tools/hxcpp/include",'-I../Builds/psych-lua/linc','-w','-c'); 
 New-Item -ItemType Directory -Force build/objects |Out-Null
 # Clang defines NULL as nullptr. These four Lua debug fields are int in lua.h.
 $lua=Get-Content ../Builds/psych-lua/linc/linc_lua.cpp -Raw
