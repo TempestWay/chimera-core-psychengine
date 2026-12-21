@@ -46,7 +46,8 @@ def metadata(stage,version):
             obj["version"]=version
             check_bindings(obj["input"], json.loads((stage/"default_keybinds.json").read_text()))
         if name=="file_slots.json":
-            assert [s["id"] for s in obj["slots"]]==["assets"]
+            assert [(s["id"],s["min"],s["max"],s["formats"]) for s in obj["slots"]]==[
+                ("assets",1,1,["zip"]),("save",0,1,["sol"])]
         (stage/name).parent.mkdir(parents=True,exist_ok=True)
         write_json(stage/name,obj)
     write_json(stage/"build.json",{"version":version,"source":{"commit":version},

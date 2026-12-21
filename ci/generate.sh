@@ -34,6 +34,7 @@ grep -qx -- '-cpp ../cpp' export/guest.hxml
 grep -qx -- '-D no-compilation' export/guest.hxml
 echo '-cp export/overlay' >> export/guest.hxml
 python3 ../../ci/fonts.py
+python3 ../../ci/save.py
 haxe export/guest.hxml
 grep -q 'core-fonts/DejaVuSans.ttf' ../cpp/src/openfl/text/_internal/TextEngine.cpp
 test -s ../cpp/src/PsychState.cpp

@@ -99,6 +99,31 @@ s = edit(s,"/* The assets folder inside","static int open_zip_data",'#include "p
 s = edit(s,"static const char *base_name","/* program-files.S","")
 s = s.replace("assets_root_in_zip(az, root, sizeof root) != 0","!psych_root(az, root)")
 s = edit(s,"\tsize_t rl = strlen(root);","\t/* the program's own files",'''
+    /* Copy the optional project input once. Subsequent writes belong to the guest. */
+    if (wbx_slot_first("save", name, (int)sizeof name)) {
+        FILE *f=__real_fopen(name,"rb");
+        long n=f && !fseek(f,0,SEEK_END) ? ftell(f) : -1;
+        if (n<2 || n>4194304 || fseek(f,0,SEEK_SET)) {
+            if (f) fclose(f);
+            snprintf(err,errsize,"error.invalid_save");
+            return 0;
+        }
+        struct ufile *u=add_ufile(ROOT "/save/psychenginemods/globalsave.sol",0);
+        if (!u || !(u->data=malloc((size_t)n+1))) {
+            fclose(f);
+            snprintf(err,errsize,"error.out_of_memory");
+            return 0;
+        }
+        u->cap=(size_t)n+1;
+        u->size=fread(u->data,1,(size_t)n,f);
+        fclose(f);
+        if (u->size!=(size_t)n || u->data[0]!='o' || u->data[n-1]!='g' ||
+            memchr(u->data,0,u->size)) {
+            snprintf(err,errsize,"error.invalid_save");
+            return 0;
+        }
+        u->data[n]=0;
+    }
     for (mz_uint i=0; i<mz_zip_reader_get_num_files(az); i++) {
         const char *p=psych_entry(az,i,root,path);
         if (!p) continue;
@@ -161,7 +186,7 @@ s=edit(s,"static char g_arg_mod","static void engine_main",'''static void make_c
 ''')
 write(cpp,s)
 config=json.loads((ref/"waterbox/waterbox.config").read_text(encoding="utf-8"))
-config.update(coreName="Psych Engine", systemId="PsychEngine",systemNames={"PsychEngine":"Psych Engine 1.0.4"},
+config.update(coreName="Psych Engine (SOL)", systemId="PsychEngine",systemNames={"PsychEngine":"Psych Engine 1.0.4"},
     author="ShadowMario and Psych Engine contributors. Chimera platform code by Sergio Martin.",
     url="https://github.com/ShadowMario/FNF-PsychEngine",deterministic=False)
 config["settings"]=[x for x in config["settings"] if x["name"] not in ("startSong","mod")]
@@ -169,7 +194,9 @@ config["input"]["name"]="Psych Engine Keyboard and Mouse"
 config["input"].pop("_comment",None)
 config.pop("_memoryLayoutMiB_note",None)
 save(wb/"waterbox.config",config)
-save(wb/"file_slots.json",{"slots":[dict(id="assets",title="slot.assets",min=1,max=1,formats=["zip"],help="slot.assets.help")]})
+save(wb/"file_slots.json",{"slots":[
+    dict(id="assets",title="slot.assets",min=1,max=1,formats=["zip"],help="slot.assets.help"),
+    dict(id="save",title="slot.save",min=0,max=1,formats=["sol"],help="slot.save.help")]})
 bindings=json.loads((ref/"waterbox/default_keybinds.json").read_text(encoding="utf-8"))
 for group in ("AllTrollers","AllTrollersAutoFire","AllTrollersAnalog"):
     table=bindings[group]
@@ -178,6 +205,8 @@ save(wb/"default_keybinds.json",bindings)
 (wb/"languages").mkdir(exist_ok=True)
 lang=json.loads((ref/"waterbox/languages/en.json").read_text(encoding="utf-8"))
 lang["texts"].update({"slot.assets":"Psych Engine ZIP","slot.assets.help":"Original desktop ZIP with assets and optional mods and modsList.txt.",
+ "slot.save":"Save data (globalsave.sol)","slot.save.help":"Optional Sonic The Funk globalsave.sol. Use a trusted save, not funkin.sol. The original stays unchanged.",
+ "error.invalid_save":"Expected a Haxe globalsave.sol file up to 4 MiB.",
  "error.no_assets":"Select a Psych Engine desktop ZIP.","error.assets_not_in_zip":"Expected one assets/shared/data/introText.txt in %1."})
 for key in list(lang["texts"]):
     if key.startswith(("setting.mod","setting.startsong","slot.mods")):
